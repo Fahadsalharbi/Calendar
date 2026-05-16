@@ -42,7 +42,7 @@
         /* الترويسة الفخمة الخاصة بالطباعة (مخفية في الشاشة) */
         .print-only-header { display: none; }
 
-        /* هيكلة وجدولة التقويم */
+        /* هيكلة وجدولة التقويم على شاشات الحاسب الكبيرة */
         .calendar-body { display: flex; flex-direction: column; flex: 1; }
         .grid-header { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; margin-bottom: 12px; }
         .weekday-name { background: #f8fafc; padding: 14px; text-align: center; font-weight: 800; color: var(--primary); border: 1px solid var(--border-color); border-radius: 6px; font-size: 1rem; }
@@ -95,6 +95,86 @@
         .modal-body { background: white; padding: 35px; border-radius: 16px; width: 480px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); border: 1px solid #e2e8f0; }
         textarea { width: 100%; padding: 14px; border-radius: 8px; border: 1.5px solid var(--border-color); margin: 15px 0; resize: none; font-size: 1rem; outline: none; color: var(--secondary); }
 
+        /* ==================================================================
+           📱 شاشة الهاتف المحمول والعمل اللوحي المتجاوب (Mobile Responsive)
+        ================================================================== */
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            
+            .no-print-header { 
+                flex-direction: column; gap: 15px; text-align: center; padding: 15px; 
+            }
+            .no-print-header style, .no-print-header div { width: 100%; justify-content: center; }
+            .btn { padding: 10px 16px; font-size: 0.85rem; }
+
+            .app-container { padding: 15px; border-radius: 12px; }
+
+            /* إخفاء شريط أيام الأسبوع التقليدي على الجوال لعدم الحاجة إليه في القائمة */
+            .grid-header { display: none; }
+
+            /* تحويل الشبكة المعقدة المكونة من 7 أعمدة إلى قائمة طولية فخمة وسهلة التصفح */
+            .calendar-grid { 
+                grid-template-columns: 1fr; 
+                gap: 10px; 
+            }
+
+            /* إخفاء الخلايا الفارغة تماماً على الجوال لتقليص المساحات الضائعة */
+            .empty-cell { display: none; }
+
+            /* تحويل خلايا الأيام إلى بطاقات أفقية متجاوبة */
+            .day-cell { 
+                height: auto; 
+                min-height: 75px; 
+                padding: 15px; 
+                border-radius: 12px;
+                flex-direction: row; 
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            /* إبراز التاريخ واليوم جنباً إلى جنب بشكل طولي ممتاز */
+            .day-number { 
+                background: #f1f5f9; 
+                color: var(--secondary);
+                padding: 4px 12px; 
+                border-radius: 6px; 
+                font-size: 1rem;
+                min-width: 70px;
+                text-align: center;
+                margin-bottom: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            /* إضافة كلمة "يوم" قبل الرقم برمجياً لتأصيل الواجهة الهاتفيّة */
+            .day-number::before {
+                content: "يوم";
+                font-size: 0.75rem;
+                font-weight: 500;
+                color: #64748b;
+                display: block;
+                line-height: 1;
+                margin-bottom: 2px;
+            }
+
+            .is-today .day-number { background: var(--primary); color: var(--white); }
+            .is-today .day-number::before { color: rgba(255, 255, 255, 0.8); }
+
+            .notes-preview { 
+                font-size: 0.95rem; 
+                padding-top: 2px;
+            }
+
+            /* تهيئة نافذة التعديل لتلائم الشاشات اللمسية الصغيرة */
+            .modal-body { width: 92%; padding: 20px; border-radius: 14px; }
+            #editor-modal div[style*="display:flex"] { flex-wrap: wrap; gap: 6px !important; }
+            #editor-modal .btn { flex: 1 1 45% !important; justify-content: center; padding: 10px; }
+        }
+
+        /* ==================================================================
+           🖨️ معايير الطباعة الثابتة دون المساس بالتصميم المتجاوب الرقمي
+        ================================================================== */
         @media print {
             @page { 
                 size: A4 landscape; 
@@ -151,8 +231,7 @@
             .print-title-section h2 { color: var(--primary) !important; font-size: 1.4rem !important; font-weight: 800 !important; }
             .print-title-section p { font-size: 0.9rem !important; color: var(--secondary) !important; font-weight: 700 !important; }
 
-            /* جدول المواعيد في الطباعة */
-            .grid-header { gap: 6px !important; margin-bottom: 6px !important; }
+            .grid-header { display: grid !important; gap: 6px !important; margin-bottom: 6px !important; }
             .weekday-name { 
                 border: 1.5px solid var(--primary) !important; 
                 background: #f1f5f9 !important; 
@@ -172,7 +251,7 @@
                 grid-template-rows: repeat(auto-fit, minmax(0, 1fr)) !important; 
             } 
             
-            .day-cell, .empty-cell { 
+            .day-cell { 
                 min-height: 0 !important; 
                 height: 100% !important; 
                 border: 1px solid #94a3b8 !important; 
@@ -180,17 +259,23 @@
                 padding: 6px !important;
                 page-break-inside: avoid !important;
                 overflow: hidden !important;
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 0 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
+            
+            .empty-cell { display: block !important; min-height: 0 !important; height: 100% !important; border: none !important; background: transparent !important; }
+            .day-number { background: transparent !important; padding: 0 !important; font-size: 0.95rem !important; margin-bottom: 3px !important; font-weight: 800 !important; color: black !important; min-width: auto !important; }
+            .day-number::before { display: none !important; }
 
             .cell-important { border-top: 5px solid var(--important) !important; background: #fef2f2 !important; }
             .cell-travel { border-top: 5px solid var(--travel) !important; background: #eff6ff !important; }
             .cell-meeting { border-top: 5px solid var(--meeting) !important; background: #f0fdf4 !important; }
             .is-today { border: 2px solid var(--primary) !important; background: var(--today-bg) !important; }
 
-            .day-number { font-size: 0.95rem !important; margin-bottom: 3px !important; font-weight: 800 !important; color: black !important; }
-            .notes-preview { color: black !important; line-height: 1.25 !important; }
+            .notes-preview { color: black !important; line-height: 1.25 !important; font-size: 0.88rem !important; }
         }
     </style>
 </head>
@@ -306,15 +391,21 @@
         }
 
         function adjustAllFontSizes() {
-            const previews = document.querySelectorAll('.notes-preview');
-            previews.forEach(el => {
-                let fontSize = 14; 
-                el.style.fontSize = fontSize + 'px';
-                while (el.scrollHeight > el.clientHeight && fontSize > 8) {
-                    fontSize -= 0.5;
+            // التحجيم التلقائي يتم تفعيله فقط للشاشات الكبيرة والمطبوعات
+            if (window.innerWidth > 768) {
+                const previews = document.querySelectorAll('.notes-preview');
+                previews.forEach(el => {
+                    let fontSize = 14; 
                     el.style.fontSize = fontSize + 'px';
-                }
-            });
+                    while (el.scrollHeight > el.clientHeight && fontSize > 8) {
+                        fontSize -= 0.5;
+                        el.style.fontSize = fontSize + 'px';
+                    }
+                });
+            } else {
+                // إعادة الخط الطبيعي المريح للقراءة عند العرض الطولي للهواتف
+                document.querySelectorAll('.notes-preview').forEach(el => el.style.fontSize = '0.95rem');
+            }
         }
 
         function setCellColor(c) { currentColor = c; }
